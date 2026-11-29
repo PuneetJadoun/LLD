@@ -41,4 +41,79 @@
 **When to use:** When object creation logic is complex or when the type of object to create depends on input or conditions.
 
 
+### Factory Design Pattern
 
+**Definition:** The Factory Design Pattern is a creational design pattern that is used to create objects without exposing the object creation logic to the client. Instead of creating objects directly using `new`, we use a factory class or method to decide which object to create.
+
+**Example:** Suppose we have a notification system that sends Email, SMS, or WhatsApp notifications. Instead of creating these objects directly in our main code, we use a Factory to create the appropriate notification object based on the input.
+
+**Advantages:**
+- Reduces tight coupling between client code and concrete classes.
+- Centralizes object creation logic.
+- Makes code easier to maintain and extend.
+
+**Real-life example:** A notification factory creates Email, SMS, or WhatsApp notification objects based on the requested notification type.
+
+**When to use:** When object creation logic is complex or when the type of object to create depends on input or conditions.
+
+
+
+
+
+#include <iostream>
+using namespace std;
+
+// 1. Common interface
+class Notification {
+public:
+    virtual void send() = 0;
+    virtual ~Notification() = default;
+};
+
+// 2. Concrete classes
+class EmailNotification : public Notification {
+public:
+    void send() override {
+        cout << "Sending Email Notification\n";
+    }
+};
+
+class SMSNotification : public Notification {
+public:
+    void send() override {
+        cout << "Sending SMS Notification\n";
+    }
+};
+
+// 3. Factory class
+class NotificationFactory {
+public:
+    static Notification* createNotification(string type) {
+        if (type == "email")
+            return new EmailNotification();
+        else if (type == "sms")
+            return new SMSNotification();
+
+        return nullptr;
+    }
+};
+
+// 4. Client code
+int main() {
+    Notification* n = NotificationFactory::createNotification("email");
+
+    if (n) {
+        n->send();
+        delete n;
+    }
+
+    return 0;
+}
+
+
+
+**Factory Design Pattern:**
+
+Factory Pattern is a creational design pattern that encapsulates object creation logic inside a separate class or method. Instead of creating concrete objects directly, the client requests an object from the factory, which decides and returns the appropriate object.
+
+It helps centralize object creation, reduce coupling between client code and concrete classes, and make code easier to maintain.
