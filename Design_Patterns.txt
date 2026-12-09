@@ -313,3 +313,129 @@ HouseBuilder → Builds the House step-by-step.
 buildWalls(), buildRoof(), buildDoors() → Set individual parts.
 return *this → Returns the current builder object, allowing method chaining.
 getHouse() → Returns the final constructed object.
+
+
+Prototype Design Pattern
+
+Definition:
+Prototype is a creational design pattern that creates new objects by cloning or copying an existing object (prototype) instead of creating them from scratch.
+
+Why use it?
+- Reduces the cost of creating complex objects.
+- Useful when object creation is expensive.
+- Allows objects to be created dynamically by cloning existing ones.
+
+Example:
+If we have an existing Employee object, we can clone it to create another Employee object with similar properties instead of initializing everything again.
+
+Types of Cloning:
+1. Shallow Copy: Copies values, but nested objects share the same memory reference.
+2. Deep Copy: Creates independent copies of nested objects as well.
+
+Real-world Example:
+Copying an existing document to create a new document with similar content.
+
+
+
+#include <iostream>
+using namespace std;
+
+class Employee {
+public:
+    string name;
+    int age;
+
+    Employee(string n, int a) {
+        name = n;
+        age = a;
+    }
+
+    // Clone method
+    Employee* clone() {
+        return new Employee(*this);
+    }
+
+    void display() {
+        cout << name << " " << age << endl;
+    }
+};
+
+int main() {
+    Employee* e1 = new Employee("Rahul", 22);
+
+    // Creating a copy of existing object
+    Employee* e2 = e1->clone();
+
+    e2->display();
+
+    delete e1;
+    delete e2;
+
+    return 0;
+}
+
+
+
+
+Singleton Design Pattern
+
+Definition:
+Singleton is a creational design pattern that ensures a class has only one instance throughout the application and provides a global access point to that instance.
+
+Why use it?
+- Prevents creation of multiple objects.
+- Provides a single shared instance.
+- Useful for managing shared resources.
+
+Key Concepts:
+1. Private Constructor: Prevents object creation from outside the class.
+2. Static Instance: Stores the single instance of the class.
+3. Global Access Method: Provides access to the instance (getInstance()).
+
+Real-world Examples:
+- Database connection manager.
+- Logger.
+- Configuration manager.
+
+Advantages:
+- Controlled object creation.
+- Saves resources.
+- Provides centralized access.
+
+
+
+#include <iostream>
+using namespace std;
+
+class Database {
+private:
+    // Private constructor
+    Database() {
+        cout << "Database Connected!" << endl;
+    }
+
+    static Database* instance;
+
+public:
+    // Global access point
+    static Database* getInstance() {
+        if (instance == nullptr) {
+            instance = new Database();
+        }
+        return instance;
+    }
+};
+
+// Initialize static instance
+Database* Database::instance = nullptr;
+
+int main() {
+    Database* db1 = Database::getInstance();
+    Database* db2 = Database::getInstance();
+
+    if (db1 == db2) {
+        cout << "Same Instance";
+    }
+
+    return 0;
+}
