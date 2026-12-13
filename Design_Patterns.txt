@@ -439,3 +439,79 @@ int main() {
 
     return 0;
 }
+
+
+
+# Object Initialization Techniques in LLD
+
+### 1. Lazy Initialization
+- An object is created **only when it is first needed**.
+- It avoids unnecessary object creation and saves memory/resources.
+- Useful when object creation is expensive or the object may never be used.
+
+**Example:**
+```java
+class Database {
+    private static Database instance;
+
+    public static Database getInstance() {
+        if (instance == null) {
+            instance = new Database();
+        }
+        return instance;
+    }
+}
+```
+Here, the Database object is created only when `getInstance()` is called for the first time.
+
+### 2. Eager Initialization
+- An object is created **at the time of class loading or declaration**, even if it is never used.
+- Simple to implement.
+- Useful when object creation is inexpensive and the object will definitely be needed.
+- May waste memory if the object is never used.
+
+**Example:**
+```java
+class Database {
+    private static Database instance = new Database();
+
+    public static Database getInstance() {
+        return instance;
+    }
+}
+```
+Here, the Database object is created when the class is initialized, not when `getInstance()` is called.
+
+### 3. Early Initialization
+- An object or resource is initialized **before it is actually required**, usually during application startup or a predefined initialization phase.
+- Ensures resources are ready when needed.
+- Can increase startup time and consume resources earlier.
+- Useful when an application knows in advance that a resource will be needed soon.
+
+**Example:**
+```java
+class Application {
+    static Database database;
+
+    static {
+        database = new Database();
+    }
+}
+```
+Here, the Database object is initialized during class initialization, before the application uses it.
+
+### Difference Between Them
+
+| Feature | Lazy | Eager | Early |
+|---|---|---|---|
+| Initialization | On first use | During class initialization | Before actual need |
+| Resource usage | Only when needed | Immediately | Before needed |
+| Startup time | Usually lower | May be higher | May be higher |
+| Main benefit | Avoids unnecessary creation | Simplicity | Resource readiness |
+
+**Remember:**
+- Lazy = Create when needed.
+- Eager = Create immediately during initialization.
+- Early = Prepare in advance before actual usage.
+
+**Note:** Eager and early initialization can overlap. In many Java/LLD discussions, eager initialization is itself a form of early initialization.
