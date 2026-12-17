@@ -515,3 +515,129 @@ Here, the Database object is initialized during class initialization, before the
 - Early = Prepare in advance before actual usage.
 
 **Note:** Eager and early initialization can overlap. In many Java/LLD discussions, eager initialization is itself a form of early initialization.
+
+
+
+
+## Observer Design Pattern
+
+**Definition:**  
+Observer is a behavioural design pattern that establishes a one-to-many relationship between objects. Whenever the state of one object changes, all its subscribed objects are automatically notified.
+
+**Main Components:**
+- **Subject (Publisher):** Maintains a list of observers and notifies them whenever its state changes.
+- **Observer (Subscriber):** Defines an interface for receiving updates.
+- **Concrete Observer:** Implements the observer interface and performs actions upon receiving updates.
+
+**Working:**
+1. Observers subscribe to the subject.
+2. The subject's state changes.
+3. The subject notifies all registered observers.
+4. Observers receive updates and perform their respective actions.
+
+**Real-Life Example:**  
+YouTube notification system — whenever a YouTuber uploads a video, subscribed users receive a notification.
+
+**Advantages:**
+- Promotes loose coupling.
+- Follows the Open/Closed Principle.
+- Supports dynamic subscription and unsubscription.
+- Enables one-to-many communication.
+
+**Disadvantages:**
+- Too many observers may affect performance.
+- Notification order may not be guaranteed.
+- Debugging can become difficult.
+
+**Use Cases:**
+- Notification systems
+- Event handling
+- Stock price monitoring
+- GUI event listeners
+
+**Key Methods:**
+- `subscribe()` — Adds an observer.
+- `unsubscribe()` — Removes an observer.
+- `notify()` — Notifies all registered observers.
+- `update()` — Receives and handles notifications.
+
+**Key Takeaway:** The subject does not need to know the internal implementation of its observers, making the system loosely coupled and extensible.
+
+
+
+
+
+
+
+
+#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+// Observer Interface
+class Observer {
+public:
+    virtual void update(string video) = 0;
+    virtual ~Observer() = default;
+};
+
+// Concrete Observer
+class Subscriber : public Observer {
+    string name;
+
+public:
+    Subscriber(string name) {
+        this->name = name;
+    }
+
+    void update(string video) override {
+        cout << name << " notified: " << video << endl;
+    }
+};
+
+// Subject (Publisher)
+class YouTubeChannel {
+    vector<Observer*> observers;
+
+public:
+    void subscribe(Observer* observer) {
+        observers.push_back(observer);
+    }
+
+    void unsubscribe(Observer* observer) {
+        observers.erase(
+            remove(observers.begin(), observers.end(), observer),
+            observers.end()
+        );
+    }
+
+    void notify(string video) {
+        for (auto observer : observers) {
+            observer->update(video);
+        }
+    }
+
+    void uploadVideo(string video) {
+        cout << "New video: " << video << endl;
+        notify(video);
+    }
+};
+
+int main() {
+    YouTubeChannel channel;
+
+    Subscriber s1("Puneet");
+    Subscriber s2("Rahul");
+
+    channel.subscribe(&s1);
+    channel.subscribe(&s2);
+
+    channel.uploadVideo("Learn C++");
+
+    channel.unsubscribe(&s2);
+
+    channel.uploadVideo("Learn Design Patterns");
+
+    return 0;
+}
