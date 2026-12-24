@@ -41,128 +41,6 @@
 **When to use:** When object creation logic is complex or when the type of object to create depends on input or conditions.
 
 
-### Factory Design Pattern
-
-**Definition:** The Factory Design Pattern is a creational design pattern that is used to create objects without exposing the object creation logic to the client. Instead of creating objects directly using `new`, we use a factory class or method to decide which object to create.
-
-**Example:** Suppose we have a notification system that sends Email, SMS, or WhatsApp notifications. Instead of creating these objects directly in our main code, we use a Factory to create the appropriate notification object based on the input.
-
-**Advantages:**
-- Reduces tight coupling between client code and concrete classes.
-- Centralizes object creation logic.
-- Makes code easier to maintain and extend.
-
-**Real-life example:** A notification factory creates Email, SMS, or WhatsApp notification objects based on the requested notification type.
-
-**When to use:** When object creation logic is complex or when the type of object to create depends on input or conditions.
-
-
-
-
-
-#include <iostream>
-using namespace std;
-
-// 1. Common interface
-class Notification {
-public:
-    virtual void send() = 0;
-    virtual ~Notification() = default;
-};
-
-// 2. Concrete classes
-class EmailNotification : public Notification {
-public:
-    void send() override {
-        cout << "Sending Email Notification\n";
-    }
-};
-
-class SMSNotification : public Notification {
-public:
-    void send() override {
-        cout << "Sending SMS Notification\n";
-    }
-};
-
-// 3. Factory class
-class NotificationFactory {
-public:
-    static Notification* createNotification(string type) {
-        if (type == "email")
-            return new EmailNotification();
-        else if (type == "sms")
-            return new SMSNotification();
-
-        return nullptr;
-    }
-};
-
-// 4. Client code
-int main() {
-    Notification* n = NotificationFactory::createNotification("email");
-
-    if (n) {
-        n->send();
-        delete n;
-    }
-
-    return 0;
-}
-
-
-
-**Factory Design Pattern:**
-
-Factory Pattern is a creational design pattern that encapsulates object creation logic inside a separate class or method. Instead of creating concrete objects directly, the client requests an object from the factory, which decides and returns the appropriate object.
-
-It helps centralize object creation, reduce coupling between client code and concrete classes, and make code easier to maintain.
-
-
-
-# SOLID Principles
-
-**SOLID** is a set of 5 object-oriented design principles that help developers write clean, maintainable, flexible, and reusable code.
-
-### Why do we use SOLID?
-- To make code easier to maintain.
-- To reduce tight coupling.
-- To improve code reusability.
-- To make code easier to extend and test.
-- To avoid complex and rigid code.
-
-### 5 SOLID Principles
-
-1. **S – Single Responsibility Principle (SRP):** A class should have only one responsibility or one reason to change.
-
-2. **O – Open/Closed Principle (OCP):** Software should be open for extension but closed for modification.
-
-3. **L – Liskov Substitution Principle (LSP):** Subclasses should be replaceable with their parent classes without breaking the expected behavior.
-
-4. **I – Interface Segregation Principle (ISP):** Classes should not be forced to implement interfaces they don't need.
-
-5. **D – Dependency Inversion Principle (DIP):** High-level modules should depend on abstractions rather than concrete implementations.
-
-**Goal of SOLID:** To design software that is flexible, scalable, testable, and easy to maintain.
-
-
-
-### Factory Design Pattern
-
-**Definition:** The Factory Design Pattern is a creational design pattern that is used to create objects without exposing the object creation logic to the client. Instead of creating objects directly using `new`, we use a factory class or method to decide which object to create.
-
-**Example:** Suppose we have a notification system that sends Email, SMS, or WhatsApp notifications. Instead of creating these objects directly in our main code, we use a Factory to create the appropriate notification object based on the input.
-
-**Advantages:**
-- Reduces tight coupling between client code and concrete classes.
-- Centralizes object creation logic.
-- Makes code easier to maintain and extend.
-
-**Real-life example:** A notification factory creates Email, SMS, or WhatsApp notification objects based on the requested notification type.
-
-**When to use:** When object creation logic is complex or when the type of object to create depends on input or conditions.
-
-
 
 
 
@@ -315,6 +193,9 @@ return *this → Returns the current builder object, allowing method chaining.
 getHouse() → Returns the final constructed object.
 
 
+
+
+
 Prototype Design Pattern
 
 Definition:
@@ -442,6 +323,8 @@ int main() {
 
 
 
+
+
 # Object Initialization Techniques in LLD
 
 ### 1. Lazy Initialization
@@ -515,6 +398,8 @@ Here, the Database object is initialized during class initialization, before the
 - Early = Prepare in advance before actual usage.
 
 **Note:** Eager and early initialization can overlap. In many Java/LLD discussions, eager initialization is itself a form of early initialization.
+
+
 
 
 
@@ -638,6 +523,258 @@ int main() {
     channel.unsubscribe(&s2);
 
     channel.uploadVideo("Learn Design Patterns");
+
+    return 0;
+}
+
+
+
+
+
+
+## Command Design Pattern
+
+**Definition:**
+Command is a behavioural design pattern that encapsulates a request or operation into a separate object. It decouples the object that initiates a request from the object that executes it.
+
+**Main Components:**
+- **Command:** Interface that defines the `execute()` method.
+- **Concrete Command:** Implements the command interface and calls the receiver's methods.
+- **Receiver:** Performs the actual operation.
+- **Invoker:** Triggers the command without knowing its internal implementation.
+- **Client:** Creates and connects commands, receivers and invokers.
+
+**Working:**
+1. Client creates a command object with a receiver.
+2. Client assigns the command to the invoker.
+3. Invoker calls the `execute()` method.
+4. Command instructs the receiver to perform the actual operation.
+
+**Real-Life Example:**
+A TV remote control — pressing a button triggers a command, and the TV performs the corresponding operation without the remote knowing its internal implementation.
+
+**Advantages:**
+- Promotes loose coupling.
+- Follows the Open/Closed Principle.
+- Supports undo and redo operations.
+- Allows queuing, scheduling and logging of requests.
+
+**Disadvantages:**
+- Increases the number of classes.
+- Adds complexity for simple operations.
+
+**Use Cases:**
+- Undo/redo functionality in text editors.
+- Remote control systems.
+- Task scheduling and job queues.
+- Transaction management.
+
+**Key Takeaway:** Converts a request into an object and separates the sender of a request from its executor.
+
+
+
+
+#include <iostream>
+using namespace std;
+
+// Receiver
+class Light {
+public:
+    void turnOn() {
+        cout << "Light is ON" << endl;
+    }
+
+    void turnOff() {
+        cout << "Light is OFF" << endl;
+    }
+};
+
+// Command Interface
+class Command {
+public:
+    virtual void execute() = 0;
+    virtual ~Command() = default;
+};
+
+// Concrete Command 1
+class LightOnCommand : public Command {
+    Light* light;
+
+public:
+    LightOnCommand(Light* light) {
+        this->light = light;
+    }
+
+    void execute() override {
+        light->turnOn();
+    }
+};
+
+// Concrete Command 2
+class LightOffCommand : public Command {
+    Light* light;
+
+public:
+    LightOffCommand(Light* light) {
+        this->light = light;
+    }
+
+    void execute() override {
+        light->turnOff();
+    }
+};
+
+// Invoker
+class RemoteControl {
+    Command* command = nullptr;
+
+public:
+    void setCommand(Command* cmd) {
+        command = cmd;
+    }
+
+    void pressButton() {
+        if (command)
+            command->execute();
+    }
+};
+
+// Client
+int main() {
+    Light light;
+
+    LightOnCommand on(&light);
+    LightOffCommand off(&light);
+
+    RemoteControl remote;
+
+    remote.setCommand(&on);
+    remote.pressButton();
+
+    remote.setCommand(&off);
+    remote.pressButton();
+
+    return 0;
+}
+
+
+
+
+
+
+## Chain of Responsibility Design Pattern
+
+**Definition:**
+Chain of Responsibility is a behavioural design pattern that passes a request through a chain of handlers. Each handler decides whether to process the request or pass it to the next handler.
+
+**Main Components:**
+- **Handler:** Defines an interface for handling requests and maintaining a reference to the next handler.
+- **Concrete Handler:** Processes the request if capable; otherwise, forwards it to the next handler.
+- **Client:** Creates the chain and sends the request to the first handler.
+
+**Working:**
+1. Client sends a request to the first handler.
+2. Handler checks whether it can handle the request.
+3. If capable, it processes the request.
+4. Otherwise, it passes the request to the next handler.
+5. The process continues until the request is handled or the chain ends.
+
+**Real-Life Example:**
+Customer support system — a request goes to Level 1 support. If they cannot resolve it, it is forwarded to Level 2 and then Level 3 support.
+
+**Advantages:**
+- Promotes loose coupling.
+- Follows the Single Responsibility and Open/Closed Principles.
+- Allows dynamic addition and removal of handlers.
+- Separates request sender from receiver.
+
+**Disadvantages:**
+- A request may remain unhandled.
+- Long chains may affect performance.
+- Debugging can become difficult.
+
+**Use Cases:**
+- Customer support systems.
+- Authentication and authorization middleware.
+- Logging systems.
+- Expense approval systems.
+- Request validation pipelines.
+
+**Key Takeaway:** Passes a request through multiple potential handlers without the sender knowing which handler will process it.
+
+
+
+#include <iostream>
+using namespace std;
+
+// Handler
+class Handler {
+protected:
+    Handler* next = nullptr;
+
+public:
+    void setNext(Handler* handler) {
+        next = handler;
+    }
+
+    virtual void handle(int amount) = 0;
+    virtual ~Handler() = default;
+};
+
+// Concrete Handler 1
+class TeamLeader : public Handler {
+public:
+    void handle(int amount) override {
+        if (amount <= 1000)
+            cout << "Approved by Team Leader" << endl;
+        else if (next)
+            next->handle(amount);
+        else
+            cout << "Request rejected" << endl;
+    }
+};
+
+// Concrete Handler 2
+class Manager : public Handler {
+public:
+    void handle(int amount) override {
+        if (amount <= 10000)
+            cout << "Approved by Manager" << endl;
+        else if (next)
+            next->handle(amount);
+        else
+            cout << "Request rejected" << endl;
+    }
+};
+
+// Concrete Handler 3
+class Director : public Handler {
+public:
+    void handle(int amount) override {
+        if (amount <= 50000)
+            cout << "Approved by Director" << endl;
+        else if (next)
+            next->handle(amount);
+        else
+            cout << "Request rejected" << endl;
+    }
+};
+
+// Client
+int main() {
+    TeamLeader leader;
+    Manager manager;
+    Director director;
+
+    // Create chain
+    leader.setNext(&manager);
+    manager.setNext(&director);
+
+    // Send requests
+    leader.handle(500);
+    leader.handle(5000);
+    leader.handle(25000);
+    leader.handle(60000);
 
     return 0;
 }
