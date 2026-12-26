@@ -778,3 +778,122 @@ int main() {
 
     return 0;
 }
+
+
+
+
+## Iterator Design Pattern
+
+**Definition:**
+Iterator is a behavioural design pattern that allows sequential traversal of elements in a collection without exposing its underlying data structure or internal implementation.
+
+**Main Components:**
+- **Iterator:** Defines an interface for traversing elements using methods like `hasNext()` and `next()`.
+- **Concrete Iterator:** Implements the iterator interface and maintains the current traversal position.
+- **Aggregate:** Defines an interface for creating an iterator.
+- **Concrete Aggregate:** Stores the collection and creates its corresponding iterator.
+- **Client:** Uses the iterator to traverse the collection.
+
+**Working:**
+1. Client requests an iterator from the collection.
+2. Iterator maintains the current position.
+3. Client uses `hasNext()` to check element availability.
+4. Client uses `next()` to retrieve an element and advance the position.
+5. Traversal continues until all elements are visited.
+
+**Real-Life Example:**
+A music playlist — users can navigate through songs without knowing how the songs are internally stored.
+
+**Advantages:**
+- Hides the internal structure of collections.
+- Follows the Single Responsibility and Open/Closed Principles.
+- Supports multiple independent traversals.
+- Provides a common interface for traversing different collections.
+
+**Disadvantages:**
+- Adds unnecessary complexity to simple collections.
+- May introduce additional performance overhead.
+
+**Use Cases:**
+- Traversing arrays, linked lists and trees.
+- Music playlists.
+- Database result sets.
+- C++ STL iterators.
+
+**Key Takeaway:** Separates traversal logic from collection implementation.
+
+
+#include <iostream>
+#include <vector>
+#include <string>
+#include <stdexcept>
+using namespace std;
+
+// Iterator Interface
+class Iterator {
+public:
+    virtual bool hasNext() = 0;
+    virtual string next() = 0;
+    virtual ~Iterator() = default;
+};
+
+// Concrete Iterator
+class PlaylistIterator : public Iterator {
+    const vector<string>& songs;
+    int index = 0;
+
+public:
+    PlaylistIterator(const vector<string>& songs)
+        : songs(songs) {}
+
+    bool hasNext() override {
+        return index < songs.size();
+    }
+
+    string next() override {
+        if (!hasNext())
+            throw out_of_range("No more songs");
+
+        return songs[index++];
+    }
+};
+
+// Aggregate Interface
+class Aggregate {
+public:
+    virtual Iterator* createIterator() = 0;
+    virtual ~Aggregate() = default;
+};
+
+// Concrete Aggregate
+class Playlist : public Aggregate {
+    vector<string> songs;
+
+public:
+    void addSong(string song) {
+        songs.push_back(song);
+    }
+
+    Iterator* createIterator() override {
+        return new PlaylistIterator(songs);
+    }
+};
+
+// Client
+int main() {
+    Playlist playlist;
+
+    playlist.addSong("Song A");
+    playlist.addSong("Song B");
+    playlist.addSong("Song C");
+
+    Iterator* it = playlist.createIterator();
+
+    while (it->hasNext()) {
+        cout << it->next() << endl;
+    }
+
+    delete it;
+
+    return 0;
+}
