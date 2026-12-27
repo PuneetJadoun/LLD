@@ -897,3 +897,132 @@ int main() {
 
     return 0;
 }
+
+
+
+STRATEGY DESIGN PATTERN
+
+Type: Behavioral Design Pattern
+
+Definition:
+The Strategy Design Pattern defines a family of algorithms,
+encapsulates each algorithm in a separate class, and makes
+them interchangeable at runtime without modifying the client
+or context class.
+
+Purpose:
+- Change the behavior of an object at runtime.
+- Avoid large if-else and switch-case statements.
+- Separate algorithm implementation from business logic.
+- Prefer composition over inheritance.
+
+Components:
+1. Strategy Interface:
+   Defines a common interface for all algorithms.
+
+2. Concrete Strategy:
+   Implements a specific algorithm or behavior.
+
+3. Context:
+   Holds a reference to the strategy and delegates
+   the execution to it.
+
+4. Client:
+   Selects the appropriate strategy and passes it
+   to the context.
+
+Real-world Examples:
+- Payment methods (UPI, Credit Card, Cash)
+- Navigation routes (Walking, Driving, Cycling)
+- Sorting algorithms (Quick Sort, Merge Sort)
+- Discount calculation strategies
+- Different driving capabilities of vehicles
+
+Advantages:
+- Follows Open/Closed Principle (OCP).
+- Follows Single Responsibility Principle (SRP).
+- Supports runtime behavior switching.
+- Improves code reusability and maintainability.
+- Reduces tight coupling.
+
+Disadvantages:
+- Increases the number of classes.
+- Client must know which strategy to select.
+- Can be unnecessary for simple, fixed behaviors.
+
+
+#include <iostream>
+using namespace std;
+
+// 1. Strategy Interface
+class PaymentStrategy {
+public:
+    virtual void pay(int amount) = 0;
+
+    virtual ~PaymentStrategy() = default;
+};
+
+// 2. Concrete Strategy - UPI
+class UPIPayment : public PaymentStrategy {
+public:
+    void pay(int amount) override {
+        cout << "Paid Rs. " << amount
+             << " using UPI" << endl;
+    }
+};
+
+// 3. Concrete Strategy - Credit Card
+class CreditCardPayment : public PaymentStrategy {
+public:
+    void pay(int amount) override {
+        cout << "Paid Rs. " << amount
+             << " using Credit Card" << endl;
+    }
+};
+
+// 4. Concrete Strategy - Cash
+class CashPayment : public PaymentStrategy {
+public:
+    void pay(int amount) override {
+        cout << "Paid Rs. " << amount
+             << " using Cash" << endl;
+    }
+};
+
+// 5. Context Class
+class ShoppingCart {
+private:
+    PaymentStrategy* strategy;
+
+public:
+    ShoppingCart(PaymentStrategy* strategy) {
+        this->strategy = strategy;
+    }
+
+    void setStrategy(PaymentStrategy* strategy) {
+        this->strategy = strategy;
+    }
+
+    void checkout(int amount) {
+        strategy->pay(amount);
+    }
+};
+
+// 6. Client
+int main() {
+    UPIPayment upi;
+    CreditCardPayment card;
+    CashPayment cash;
+
+    ShoppingCart cart(&upi);
+    cart.checkout(1000);
+
+    // Change strategy at runtime
+    cart.setStrategy(&card);
+    cart.checkout(2000);
+
+    cart.setStrategy(&cash);
+    cart.checkout(500);
+
+    return 0;
+}
