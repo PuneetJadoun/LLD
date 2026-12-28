@@ -1026,3 +1026,131 @@ int main() {
 
     return 0;
 }
+
+
+
+TEMPLATE METHOD DESIGN PATTERN
+
+Type: Behavioral Design Pattern
+
+Definition:
+The Template Method Design Pattern defines the skeleton
+of an algorithm in a base class and allows subclasses
+to override specific steps without changing the overall
+structure of the algorithm.
+
+Purpose:
+- Define a fixed sequence of operations.
+- Allow subclasses to customize specific steps.
+- Avoid code duplication.
+- Reuse common logic through inheritance.
+
+Components:
+
+1. Abstract Class:
+   - Defines the template method.
+   - Controls the sequence of operations.
+   - Contains common and abstract methods.
+
+2. Concrete Class:
+   - Inherits the abstract class.
+   - Implements or overrides specific steps.
+
+3. Template Method:
+   - Defines the overall algorithm structure.
+   - Calls individual methods in a fixed sequence.
+
+4. Hook Method (Optional):
+   - Provides a default implementation.
+   - Subclasses may override it if required.
+
+Real-world Examples:
+- Preparing tea and coffee.
+- Data processing pipelines.
+- Online order processing.
+- Document generation (PDF, CSV, HTML).
+- Software build and deployment pipelines.
+
+Advantages:
+- Reduces code duplication.
+- Promotes code reusability.
+- Follows Open/Closed Principle.
+- Maintains a consistent algorithm structure.
+
+Disadvantages:
+- Depends on inheritance.
+- Less flexible than Strategy Pattern.
+- Changes in the base class may affect subclasses.
+
+
+
+
+#include <iostream>
+using namespace std;
+
+// 1. Abstract Class
+class Beverage {
+public:
+    // Template Method
+    // final prevents subclasses from overriding it
+    virtual void prepare() final {
+        boilWater();
+        brew();
+        pourInCup();
+        addCondiments();
+    }
+
+    virtual ~Beverage() = default;
+
+protected:
+    // Common methods
+    void boilWater() {
+        cout << "Boiling water" << endl;
+    }
+
+    void pourInCup() {
+        cout << "Pouring into cup" << endl;
+    }
+
+    // Abstract methods
+    virtual void brew() = 0;
+    virtual void addCondiments() = 0;
+};
+
+// 2. Concrete Class - Tea
+class Tea : public Beverage {
+protected:
+    void brew() override {
+        cout << "Brewing tea leaves" << endl;
+    }
+
+    void addCondiments() override {
+        cout << "Adding lemon" << endl;
+    }
+};
+
+// 3. Concrete Class - Coffee
+class Coffee : public Beverage {
+protected:
+    void brew() override {
+        cout << "Brewing coffee beans" << endl;
+    }
+
+    void addCondiments() override {
+        cout << "Adding milk and sugar" << endl;
+    }
+};
+
+// 4. Client
+int main() {
+    Tea tea;
+    Coffee coffee;
+
+    cout << "Preparing Tea:" << endl;
+    tea.prepare();
+
+    cout << "\nPreparing Coffee:" << endl;
+    coffee.prepare();
+
+    return 0;
+}
