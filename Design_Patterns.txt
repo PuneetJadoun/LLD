@@ -781,7 +781,6 @@ int main() {
 
 
 
-
 ## Iterator Design Pattern
 
 **Definition:**
@@ -1029,6 +1028,9 @@ int main() {
 
 
 
+
+
+
 TEMPLATE METHOD DESIGN PATTERN
 
 Type: Behavioral Design Pattern
@@ -1154,3 +1156,260 @@ int main() {
 
     return 0;
 }
+
+
+
+
+# Adapter Design Pattern
+
+## Definition
+The Adapter Design Pattern is a structural design pattern that allows two classes with incompatible interfaces to work together without modifying their existing code.
+
+It acts as an intermediary that converts the interface of an existing class into an interface expected by the client.
+
+## Real-Life Example
+A travel adapter allows a European plug to connect to a UK power socket without modifying either the plug or the socket.
+
+## Components
+- **Client:** Uses the target interface.
+- **Target:** Interface expected by the client.
+- **Adaptee:** Existing class with an incompatible interface.
+- **Adapter:** Converts the target interface into the adaptee's interface.
+
+## Working
+Client → Adapter → Adaptee
+
+The client calls the adapter, which translates the request and forwards it to the existing class.
+
+## C++ Implementation
+
+```cpp
+#include <iostream>
+using namespace std;
+
+// Target Interface
+class Payment {
+public:
+    virtual void pay(int amount) = 0;
+    virtual ~Payment() = default;
+};
+
+// Adaptee
+class LegacyPayment {
+public:
+    void makePayment(int amount) {
+        cout << "Paid Rs. " << amount << endl;
+    }
+};
+
+// Adapter
+class PaymentAdapter : public Payment {
+private:
+    LegacyPayment legacy;
+
+public:
+    void pay(int amount) override {
+        legacy.makePayment(amount);
+    }
+};
+
+// Client
+int main() {
+    PaymentAdapter adapter;
+    Payment* payment = &adapter;
+
+    payment->pay(1000);
+}
+```
+
+Output: Paid Rs. 1000
+
+## Types of Adapter Pattern
+1. **Object Adapter:** Uses composition to adapt an existing class. More flexible and commonly preferred.
+2. **Class Adapter:** Uses inheritance to adapt an existing class. More tightly coupled.
+
+## Use Cases
+- Third-party API integration.
+- Payment gateway integration.
+- Legacy system integration.
+- Connecting incompatible interfaces.
+- Reusing existing classes without modification.
+
+## Advantages
+- Promotes code reusability.
+- Reduces coupling between the client and adaptee.
+- Supports integration without modifying existing code.
+- Supports the Open/Closed Principle and Single Responsibility Principle.
+
+## Disadvantages
+- Introduces additional classes.
+- Increases code complexity.
+- Adds an additional layer of indirection.
+
+## Comparison with Other Patterns
+- **Adapter:** Makes incompatible interfaces compatible.
+- **Facade:** Simplifies a complex subsystem.
+- **Decorator:** Adds additional functionality.
+- **Proxy:** Controls access to an object.
+- **Bridge:** Separates abstraction from implementation.
+
+## Key Takeaway
+Adapter Pattern = Interface Conversion + Compatibility + Code Reusability.
+
+
+
+
+# Decorator Design Pattern
+
+## Definition
+The Decorator Design Pattern is a structural design pattern that allows additional functionality to be added to an object dynamically without modifying its existing class.
+
+It wraps an existing object inside another object that provides additional behaviour while maintaining the same interface.
+
+It uses **composition over inheritance**.
+
+## Real-Life Example
+Consider ordering coffee at a coffee shop.
+
+- Basic Coffee = ₹50
+- Adding Milk = ₹20
+- Adding Chocolate = ₹30
+
+Instead of creating separate classes for every possible combination, we can dynamically wrap the basic coffee object with Milk and Chocolate decorators.
+
+Total Cost = ₹50 + ₹20 + ₹30 = ₹100
+
+## Components
+- **Component:** Common interface for both original objects and decorators.
+- **Concrete Component:** Original object that provides basic functionality.
+- **Decorator:** Implements the component interface and holds a reference to a component object.
+- **Concrete Decorator:** Adds additional functionality to the wrapped object.
+
+## Working
+
+Client → Chocolate Decorator → Milk Decorator → Basic Coffee
+
+Each decorator adds its own functionality while delegating the original functionality to the wrapped object.
+
+Multiple decorators can be stacked together dynamically.
+
+## C++ Implementation
+
+```cpp
+#include <iostream>
+using namespace std;
+
+// Component Interface
+class Coffee {
+public:
+    virtual int cost() = 0;
+    virtual ~Coffee() = default;
+};
+
+// Concrete Component
+class BasicCoffee : public Coffee {
+public:
+    int cost() override {
+        return 50;
+    }
+};
+
+// Base Decorator
+class CoffeeDecorator : public Coffee {
+protected:
+    Coffee* coffee;
+
+public:
+    CoffeeDecorator(Coffee* coffee) {
+        this->coffee = coffee;
+    }
+};
+
+// Concrete Decorator
+class MilkDecorator : public CoffeeDecorator {
+public:
+    MilkDecorator(Coffee* coffee)
+        : CoffeeDecorator(coffee) {}
+
+    int cost() override {
+        return coffee->cost() + 20;
+    }
+};
+
+// Concrete Decorator
+class ChocolateDecorator : public CoffeeDecorator {
+public:
+    ChocolateDecorator(Coffee* coffee)
+        : CoffeeDecorator(coffee) {}
+
+    int cost() override {
+        return coffee->cost() + 30;
+    }
+};
+
+// Client
+int main() {
+    BasicCoffee basic;
+    MilkDecorator milk(&basic);
+    ChocolateDecorator chocolate(&milk);
+
+    cout << chocolate.cost();
+
+    return 0;
+}
+```
+
+Output: 100
+
+## Why Not Inheritance?
+
+Using inheritance for every combination would require multiple classes:
+
+- BasicCoffee
+- MilkCoffee
+- ChocolateCoffee
+- MilkChocolateCoffee
+- SugarMilkCoffee
+- SugarChocolateCoffee
+
+As the number of features increases, the number of possible subclasses increases significantly. This problem is known as **class explosion**.
+
+The Decorator Pattern solves this problem using composition.
+
+## Use Cases
+- Adding logging functionality.
+- Adding compression or encryption to data streams.
+- Adding toppings to food ordering systems.
+- Adding borders or scrollbars to UI components.
+- Wrapping objects with caching functionality.
+- Adding optional features dynamically.
+
+## Advantages
+- Adds functionality dynamically at runtime.
+- Avoids class explosion.
+- Promotes composition over inheritance.
+- Allows multiple decorators to be combined.
+- Extends behaviour without modifying existing classes.
+
+## Disadvantages
+- Introduces multiple small classes and objects.
+- Can make debugging difficult.
+- Order of decorators may affect behaviour.
+- Managing multiple nested decorators can become complex.
+
+## SOLID Principles Supported
+- **Open/Closed Principle:** Extend functionality without modifying existing classes.
+- **Single Responsibility Principle:** Each decorator is responsible for a specific additional functionality.
+
+## Adapter vs Decorator Pattern
+
+| Adapter | Decorator |
+|---|---|
+| Converts an interface | Extends functionality |
+| Makes incompatible classes compatible | Adds behaviour to existing objects |
+| Exposes the target interface | Maintains the component interface |
+| Focuses on compatibility | Focuses on extensibility |
+
+## Key Takeaway
+
+Decorator Pattern = Object Wrapping + Dynamic Functionality + Composition Over Inheritance.
